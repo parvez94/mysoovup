@@ -1,0 +1,93 @@
+# mysoovup
+
+Music streaming platform for independent artists and listeners — **mysoovup.com**.
+
+- **Listeners** stream music, like songs, follow artists and build playlists.
+- **Artists** upload tracks, publish releases and see their stats in the artist studio.
+- **Admins** approve artists and tracks and curate the home page from the admin panel.
+- **Partner apps** read the catalog through the partner API and sell tracks in their own apps.
+
+## Stack
+
+| Part | Tech |
+| --- | --- |
+| Frontend | React 19, Vite, React Router, TanStack Query, Zustand, Tailwind CSS 4 |
+| Backend | Node.js, Express 5, TypeScript, Zod |
+| Database | MongoDB (Atlas) with Mongoose |
+| Audio | ffmpeg on the server (streaming files, previews, waveforms) |
+
+```
+mysoovup/
+├── client/   React app (listener app, artist studio, admin panel)
+└── server/   Express API (auth, catalog, uploads, partner API)
+    └── src/
+        ├── config/    env + database connection
+        ├── models/    Mongoose models
+        ├── modules/   one folder per feature (routes, schemas, service)
+        ├── middleware/
+        └── scripts/   seed and maintenance scripts
+```
+
+## Run it locally (VS Code)
+
+Requirements: **Node.js 20+** and **ffmpeg** installed and on your PATH (needed from the upload phase on).
+
+1. Install everything from the project root:
+   ```bash
+   npm install
+   ```
+2. Create `server/.env` from the example and fill it in:
+   ```bash
+   cp server/.env.example server/.env
+   ```
+   - `MONGODB_URI` — your Atlas connection string (database name `mysoovup`)
+   - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — two different long random strings:
+     `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` — your admin login
+3. In MongoDB Atlas, open **Network Access** and add your current IP address.
+4. Prepare the database (indexes, admin account, genres, home sections):
+   ```bash
+   npm run seed
+   ```
+5. Start the API and the web app together:
+   ```bash
+   npm run dev
+   ```
+   - Web app: http://localhost:5173
+   - API: http://localhost:4000/api/health
+
+## Scripts (from the root)
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs API and web app with live reload |
+| `npm run build` | Builds both for production |
+| `npm run typecheck` | Type-checks both |
+| `npm run seed` | Syncs indexes, creates admin, genres and home sections (safe to re-run) |
+
+## API overview
+
+All endpoints are under `/api`. Errors always look like:
+`{ "error": { "message": "...", "code": "BAD_REQUEST", "details": { "field": "problem" } } }`
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/health` | API and database status |
+| POST | `/auth/register` | `{ email, password, displayName, accountType: "listener" \| "artist", artistName? }` |
+| POST | `/auth/login` | `{ email, password }` |
+| POST | `/auth/refresh` | New access token from the refresh cookie |
+| POST | `/auth/logout` | Clears cookies |
+| POST | `/auth/logout-all` | Signs out every device |
+| GET | `/auth/me` | Current user and artist profile |
+| GET | `/genres` | Active genres |
+
+Auth uses httpOnly cookies (15-minute access token, 30-day refresh token). Mobile apps can send `Authorization: Bearer <token>` instead.
+
+## Roadmap
+
+1. ✅ Project setup, data models, auth
+2. Artist studio: upload → ffmpeg processing → track and release management
+3. Listener app: home feed, search, artist/album/playlist pages, persistent player, likes, library
+4. Admin panel: approvals, home page curation, users, genres
+5. Partner API: API keys, catalog, previews, sales and download links
+6. Deployment on the OVH VPS (Nginx, SSL, PM2)

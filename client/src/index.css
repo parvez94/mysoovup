@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+/*
+ * mysoovup design tokens
+ * Night plum base, lilac text, one warm "stage light" amber accent reserved for
+ * playback: play buttons, progress, the now-playing state.
+ */
+@theme {
+  --color-night: #15111c; /* app background */
+  --color-velvet: #1e1828; /* raised surfaces: sidebar, player, cards on hover */
+  --color-smoke: #2e2639; /* borders, inputs, hover fills */
+  --color-haze: #463c55; /* stronger borders, scrollbar */
+  --color-mist: #ebe5f3; /* primary text */
+  --color-dusk: #a79db8; /* secondary text */
+  --color-amber: #f5b544; /* playback accent */
+  --color-amber-deep: #d9952a;
+  --color-danger: #f07178;
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-cover: 6px;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-night text-mist font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+    font-optical-sizing: auto;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-amber) 40%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-haze) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
