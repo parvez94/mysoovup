@@ -62,5 +62,6 @@ const playSchema = new Schema(
 playSchema.index({ track: 1, createdAt: -1 });
 playSchema.index({ artist: 1, createdAt: -1 });
 playSchema.index({ user: 1, createdAt: -1 });
+playSchema.index({ createdAt: -1 }); // trending window
 export type Play = InferSchemaType<typeof playSchema>;
 export const PlayModel = model('Play', playSchema);

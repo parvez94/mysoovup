@@ -8,6 +8,7 @@ import { env, isProd } from './config/env.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
 import { studioRouter } from './modules/studio/studio.routes.js';
+import { listenerRouter } from './modules/catalog/listener.routes.js';
 import { FOLDERS, PUBLIC_FOLDERS, STORAGE_ROOT, ensureStorageDirs } from './services/storage.js';
 import path from 'node:path';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
@@ -30,6 +31,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api', catalogRouter);
+  app.use('/api', listenerRouter);
   app.use('/api/studio', studioRouter);
 
   // Public media (streaming audio, previews, images). Supports range requests for seeking.

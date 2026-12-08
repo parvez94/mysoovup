@@ -1,16 +1,30 @@
 import { createBrowserRouter } from 'react-router';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { RequireRole } from '@/components/RequireRole';
 import { HomePage } from '@/pages/Home';
 import { LoginPage } from '@/pages/auth/Login';
 import { RegisterPage } from '@/pages/auth/Register';
 import { NotFoundPage, PlaceholderPage } from '@/pages/Placeholder';
-import { StudioLayout } from '@/pages/studio/StudioLayout';
-import { StudioOverviewPage } from '@/pages/studio/StudioOverview';
-import { StudioTracksPage } from '@/pages/studio/StudioTracks';
-import { StudioUploadPage } from '@/pages/studio/StudioUpload';
-import { StudioTrackEditPage } from '@/pages/studio/StudioTrackEdit';
-import { StudioProfilePage } from '@/pages/studio/StudioProfile';
+import { SearchPage } from '@/pages/Search';
+import { ArtistPage } from '@/pages/Artist';
+import { GenrePage } from '@/pages/Genre';
+import { LibraryPage, LikedSongsPage } from '@/pages/Library';
+import { PlaylistPage } from '@/pages/Playlist';
+import { TrackPage } from '@/pages/TrackPage';
+
+// The artist studio is loaded only when an artist opens it, keeping the listener app small.
+const named = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, key: K) => lazy(() => load().then((m) => ({ default: m[key] })));
+const StudioLayout = named(() => import('@/pages/studio/StudioLayout'), 'StudioLayout');
+const StudioOverviewPage = named(() => import('@/pages/studio/StudioOverview'), 'StudioOverviewPage');
+const StudioTracksPage = named(() => import('@/pages/studio/StudioTracks'), 'StudioTracksPage');
+const StudioUploadPage = named(() => import('@/pages/studio/StudioUpload'), 'StudioUploadPage');
+const StudioTrackEditPage = named(() => import('@/pages/studio/StudioTrackEdit'), 'StudioTrackEditPage');
+const StudioProfilePage = named(() => import('@/pages/studio/StudioProfile'), 'StudioProfilePage');
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<div className="mt-2 h-64 animate-pulse rounded-xl bg-velvet" />}>{children}</Suspense>;
+}
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -19,16 +33,27 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'search', element: <PlaceholderPage title="Search" description="Find songs, artists, albums and playlists." /> },
+      { path: 'search', element: <SearchPage /> },
+      { path: 'artist/:slug', element: <ArtistPage /> },
+      { path: 'genre/:slug', element: <GenrePage /> },
+      { path: 'playlist/:id', element: <PlaylistPage /> },
+      { path: 'track/:id', element: <TrackPage /> },
       {
-        path: 'library/*',
+        path: 'library',
         element: (
           <RequireRole>
-            <PlaceholderPage title="Your library" description="Your liked songs, playlists and followed artists will live here." />
+            <LibraryPage />
           </RequireRole>
         ),
       },
-      { path: 'genre/:slug', element: <PlaceholderPage title="Genre" description="Songs and artists in this genre." /> },
+      {
+        path: 'library/liked',
+        element: (
+          <RequireRole>
+            <LikedSongsPage />
+          </RequireRole>
+        ),
+      },
       {
         path: 'account',
         element: (
@@ -41,15 +66,15 @@ export const router = createBrowserRouter([
         path: 'studio',
         element: (
           <RequireRole roles={['artist']}>
-            <StudioLayout />
+            <Lazy><StudioLayout /></Lazy>
           </RequireRole>
         ),
         children: [
-          { index: true, element: <StudioOverviewPage /> },
-          { path: 'tracks', element: <StudioTracksPage /> },
-          { path: 'tracks/:id', element: <StudioTrackEditPage /> },
-          { path: 'upload', element: <StudioUploadPage /> },
-          { path: 'profile', element: <StudioProfilePage /> },
+          { index: true, element: <Lazy><StudioOverviewPage /></Lazy> },
+          { path: 'tracks', element: <Lazy><StudioTracksPage /></Lazy> },
+          { path: 'tracks/:id', element: <Lazy><StudioTrackEditPage /></Lazy> },
+          { path: 'upload', element: <Lazy><StudioUploadPage /></Lazy> },
+          { path: 'profile', element: <Lazy><StudioProfilePage /></Lazy> },
         ],
       },
       {

@@ -10,7 +10,7 @@ const EnvSchema = z.object({
   STORAGE_DIR: z.string().default('./storage'),
   FFMPEG_PATH: z.string().default('ffmpeg'),
   FFPROBE_PATH: z.string().default('ffprobe'),
-  MAX_AUDIO_MB: z.coerce.number().default(300),
+  MAX_AUDIO_MB: z.coerce.number().default(1024),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
 });

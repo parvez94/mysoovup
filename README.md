@@ -89,9 +89,36 @@ All endpoints are under `/api`. Errors always look like:
 | PATCH | `/studio/profile` | Artist name, bio, country, links |
 | POST | `/studio/profile/avatar` · `/banner` | Profile images (`image` field) |
 
+### Listener API
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/home` | Home page sections (managed as CMS rows), cached 60s |
+| GET | `/search?q=` | Top result, songs, artists, playlists |
+| GET | `/tracks/:id` | One song with lyrics and credits |
+| GET | `/artists/:slug` | Artist profile, popular songs, all songs |
+| GET | `/genres/:slug` | Popular and new songs, artists in a genre |
+| POST / DELETE | `/tracks/:id/like` | Like or unlike |
+| POST / DELETE | `/artists/:id/follow` | Follow or unfollow |
+| POST | `/plays` | Reported by the player after 30s (or half a short song); deduplicated |
+| GET | `/me/likes` · `/me/following` · `/me/recent` · `/me/playlists` | The listener's library |
+| POST | `/playlists` | Create |
+| GET / PATCH / DELETE | `/playlists/:id` | Read, rename, change privacy, delete |
+| POST / DELETE | `/playlists/:id/tracks` · `/playlists/:id/tracks/:trackId` | Add or remove songs |
+| POST | `/playlists/:id/reorder` | Move a song |
+
+### The player
+
+- One audio element at the app root, so music never stops when you change pages.
+- Queue with play next / add to queue, shuffle (restorable order), repeat all / one.
+- Next song is preloaded for instant starts; 256 kbps AAC with instant seeking.
+- Lock screen, headphone and media-key controls (Media Session API).
+- Keyboard: Space play/pause, ←/→ seek 5s, Shift+←/→ previous/next, M mute, Shift+S shuffle.
+- Remembers the queue, position, volume and modes between visits.
+
 ### Uploads and audio processing
 
-1. The artist uploads a WAV, FLAC, MP3, M4A, AIFF or OGG file (up to `MAX_AUDIO_MB`).
+1. The artist uploads a WAV, FLAC, MP3, M4A, AIFF or OGG file (up to `MAX_AUDIO_MB`, default 1 GB).
 2. The original is kept privately in `storage/originals` (used later for partner downloads).
 3. A background job runs ffmpeg to make a 256 kbps AAC streaming file, a 30-second preview, a waveform and the duration, and pulls embedded cover art if the artist didn't add one.
 4. Streaming files, previews and images are served from `/media/...` with range support for instant seeking.
@@ -103,7 +130,7 @@ Auth uses httpOnly cookies (15-minute access token, 30-day refresh token). Mobil
 
 1. ✅ Project setup, data models, auth
 2. ✅ Artist studio: upload → ffmpeg processing → track management, artist profile
-3. Listener app: home feed, search, artist/album/playlist pages, persistent player, likes, library
+3. ✅ Listener app: home feed, search, artist/genre/playlist/song pages, full player and queue, likes, follows, library
 4. Admin panel: approvals, home page curation, users, genres
 5. Partner API: API keys, catalog, previews, sales and download links
 6. Deployment on the OVH VPS (Nginx, SSL, PM2)

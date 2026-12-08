@@ -10,6 +10,9 @@ async function main() {
   const server = app.listen(env.PORT, () => {
     console.log(`🎧 mysoovup API running on http://localhost:${env.PORT}`);
   });
+  // Large master files on slow connections can take a long time to upload.
+  server.requestTimeout = 60 * 60 * 1000;
+  server.headersTimeout = 65 * 1000;
 
   if (await ffmpegAvailable()) {
     await resumePendingJobs();

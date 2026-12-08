@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ChevronLeft, ChevronRight, LogOut, UserRound } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '@/stores/auth';
 import { Logo } from '@/components/Logo';
 
@@ -58,6 +58,11 @@ export function TopBar() {
                 <p className="truncate text-sm font-semibold">{user.displayName}</p>
                 <p className="truncate text-xs text-dusk">{user.email}</p>
               </div>
+              {user.artist && (
+                <Link role="menuitem" to="/studio" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-dusk hover:bg-smoke hover:text-mist">
+                  <LayoutDashboard className="size-4" /> Artist studio
+                </Link>
+              )}
               <Link role="menuitem" to="/account" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-dusk hover:bg-smoke hover:text-mist">
                 <UserRound className="size-4" /> Account
               </Link>

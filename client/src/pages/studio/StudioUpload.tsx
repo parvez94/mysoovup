@@ -10,7 +10,7 @@ import { Alert, ChipPicker, Toggle } from '@/components/ui/Controls';
 
 const AUDIO_ACCEPT = '.wav,.flac,.mp3,.m4a,.aac,.aiff,.aif,.ogg';
 const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp';
-const MAX_AUDIO_MB = 300;
+const MAX_AUDIO_MB = 1024;
 
 export function StudioUploadPage() {
   const navigate = useNavigate();
@@ -115,7 +115,7 @@ export function StudioUploadPage() {
             <UploadCloud className="size-7" aria-hidden />
           </div>
           <h2 className="mt-6 text-2xl font-bold">Drag your track here</h2>
-          <p className="mt-2 text-dusk">WAV or FLAC gives the best quality. MP3, M4A, AIFF and OGG work too. Up to {MAX_AUDIO_MB} MB.</p>
+          <p className="mt-2 text-dusk">WAV or FLAC gives the best quality. MP3, M4A, AIFF and OGG work too. Up to 1 GB.</p>
           <Button type="button" variant="secondary" className="mt-6" onClick={() => audioInput.current?.click()}>
             Choose file
           </Button>
