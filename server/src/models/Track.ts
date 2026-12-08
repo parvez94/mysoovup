@@ -38,7 +38,8 @@ const trackSchema = new Schema(
     waveform: { type: [Number], select: false }, // ~200 peak values 0..1
     processing: {
       status: { type: String, enum: PROCESSING_STATUSES, default: 'pending' },
-      error: { type: String },
+      error: { type: String }, // shown to the artist
+      detail: { type: String, select: false }, // technical reason, for debugging
       finishedAt: { type: Date },
     },
 

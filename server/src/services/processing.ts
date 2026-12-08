@@ -73,12 +73,13 @@ export async function processTrack(trackId: string) {
   } catch (err) {
     await Promise.all([removeKey(streamKey), removeKey(previewKey), removeKey(coverKey)]);
     const message = err instanceof Error ? err.message : String(err);
-    const friendly = /ENOENT/.test(message)
-      ? 'ffmpeg is not installed on the server.'
+    const cantRun = /ENOENT|EACCES|EPERM|Bad CPU|dyld|Symbol not found|killed|SIGKILL|SIGABRT|code null/i.test(message);
+    const friendly = cantRun
+      ? "The server's audio converter couldn't run. This is a server setup problem, not your file."
       : message.startsWith('This file')
         ? message
         : "We couldn't read this audio file. Try exporting it again as WAV, FLAC or MP3.";
-    track.set('processing', { status: 'failed', error: friendly, finishedAt: new Date() });
+    track.set('processing', { status: 'failed', error: friendly, detail: message.slice(0, 2000), finishedAt: new Date() });
     await track.save();
     console.error(`[processing] ${trackId} failed:`, message);
   }

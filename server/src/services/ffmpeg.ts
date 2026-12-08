@@ -35,24 +35,26 @@ function run(cmd: string, args: string[], timeoutMs = 10 * 60_000): Promise<Buff
     });
     child.on('error', (e) => {
       clearTimeout(timer);
-      reject(e);
+      reject(new Error(`${cmd} could not start: ${e.message}`));
     });
-    child.on('close', (code) => {
+    child.on('close', (code, signal) => {
       clearTimeout(timer);
       if (code === 0) resolve(Buffer.concat(out));
-      else reject(new Error(`${cmd} exited with code ${code}: ${err.trim().split('\n').slice(-3).join(' | ')}`));
+      else reject(new Error(`${cmd} exited with code ${code}${signal ? ` (signal ${signal})` : ''}: ${err.trim().split('\n').slice(-4).join(' | ')}`));
     });
   });
 }
 
-export async function ffmpegAvailable() {
-  try {
-    await run(FFMPEG, ['-version'], 10_000);
-    await run(FFPROBE, ['-version'], 10_000);
-    return true;
-  } catch {
-    return false;
+/** Checks both tools actually run here. Returns the reason when one doesn't. */
+export async function ffmpegAvailable(): Promise<{ ok: true } | { ok: false; reason: string }> {
+  for (const bin of [FFMPEG, FFPROBE]) {
+    try {
+      await run(bin, ['-version'], 10_000);
+    } catch (err) {
+      return { ok: false, reason: err instanceof Error ? err.message : String(err) };
+    }
   }
+  return { ok: true };
 }
 
 export interface ProbeResult {
