@@ -4,6 +4,7 @@ import { AppError } from '../../utils/AppError.js';
 import { uniqueSlug } from '../../utils/slug.js';
 import { moveInto, newKey, publicUrl, removeKey } from '../../services/storage.js';
 import { enqueueTrack } from '../../services/processing.js';
+import { clearHomeCache } from '../catalog/catalog.routes.js';
 import type { CreateTrackInput, UpdateTrackInput } from './studio.schemas.js';
 
 type UploadedFile = Express.Multer.File;
@@ -102,6 +103,7 @@ export async function publishTrack(artist: ArtistDoc, id: string) {
     track.publishedAt = new Date();
     await track.save();
     await ArtistModel.updateOne({ _id: artist._id }, { $inc: { trackCount: 1 } });
+    clearHomeCache();
   } else {
     // New artists' tracks wait for an admin to approve the artist.
     track.status = 'pending_review';

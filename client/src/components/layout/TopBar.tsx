@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { ChevronLeft, ChevronRight, LayoutDashboard, LogOut, UserRound } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { useAuth } from '@/stores/auth';
 import { Logo } from '@/components/Logo';
 
@@ -61,6 +61,11 @@ export function TopBar() {
               {user.artist && (
                 <Link role="menuitem" to="/studio" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-dusk hover:bg-smoke hover:text-mist">
                   <LayoutDashboard className="size-4" /> Artist studio
+                </Link>
+              )}
+              {user.role === 'admin' && (
+                <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-dusk hover:bg-smoke hover:text-mist">
+                  <ShieldCheck className="size-4" /> Admin
                 </Link>
               )}
               <Link role="menuitem" to="/account" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-dusk hover:bg-smoke hover:text-mist">

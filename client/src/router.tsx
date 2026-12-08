@@ -21,6 +21,14 @@ const StudioTracksPage = named(() => import('@/pages/studio/StudioTracks'), 'Stu
 const StudioUploadPage = named(() => import('@/pages/studio/StudioUpload'), 'StudioUploadPage');
 const StudioTrackEditPage = named(() => import('@/pages/studio/StudioTrackEdit'), 'StudioTrackEditPage');
 const StudioProfilePage = named(() => import('@/pages/studio/StudioProfile'), 'StudioProfilePage');
+const AdminLayout = named(() => import('@/pages/admin/AdminLayout'), 'AdminLayout');
+const AdminOverviewPage = named(() => import('@/pages/admin/AdminOverview'), 'AdminOverviewPage');
+const AdminArtistsPage = named(() => import('@/pages/admin/AdminArtists'), 'AdminArtistsPage');
+const AdminTracksPage = named(() => import('@/pages/admin/AdminTracks'), 'AdminTracksPage');
+const AdminUsersPage = named(() => import('@/pages/admin/AdminUsers'), 'AdminUsersPage');
+const AdminHomePage = named(() => import('@/pages/admin/AdminHome'), 'AdminHomePage');
+const AdminGenresPage = named(() => import('@/pages/admin/AdminGenres'), 'AdminGenresPage');
+const AdminPlaylistsPage = named(() => import('@/pages/admin/AdminPlaylists'), 'AdminPlaylistsPage');
 
 function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<div className="mt-2 h-64 animate-pulse rounded-xl bg-velvet" />}>{children}</Suspense>;
@@ -78,12 +86,23 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: 'admin/*',
+        path: 'admin',
         element: (
           <RequireRole roles={['admin']}>
-            <PlaceholderPage title="Admin" description="Approve artists and tracks, curate the home page and manage partner apps." />
+            <Lazy>
+              <AdminLayout />
+            </Lazy>
           </RequireRole>
         ),
+        children: [
+          { index: true, element: <Lazy><AdminOverviewPage /></Lazy> },
+          { path: 'artists', element: <Lazy><AdminArtistsPage /></Lazy> },
+          { path: 'tracks', element: <Lazy><AdminTracksPage /></Lazy> },
+          { path: 'users', element: <Lazy><AdminUsersPage /></Lazy> },
+          { path: 'home', element: <Lazy><AdminHomePage /></Lazy> },
+          { path: 'genres', element: <Lazy><AdminGenresPage /></Lazy> },
+          { path: 'playlists', element: <Lazy><AdminPlaylistsPage /></Lazy> },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -116,6 +116,21 @@ All endpoints are under `/api`. Errors always look like:
 - Keyboard: Space play/pause, ←/→ seek 5s, Shift+←/→ previous/next, M mute, Shift+S shuffle.
 - Remembers the queue, position, volume and modes between visits.
 
+### Admin API (admin accounts only)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/admin/stats` | Counts and plays per day (30 days) |
+| GET | `/admin/artists?status=&q=` | With how many tracks each has waiting |
+| POST | `/admin/artists/:id/approve` · `reject` · `suspend` · `reinstate` | Approving publishes the artist's waiting tracks; suspending takes their live tracks down |
+| PATCH | `/admin/artists/:id` | `{ verified }` |
+| GET | `/admin/tracks?status=&q=` | `status` can also be `processing_failed` |
+| POST | `/admin/tracks/:id/approve` · `reject` · `remove` · `restore` | `reject` needs `{ reason }` |
+| GET / PATCH | `/admin/users` · `/admin/users/:id` | Change role or suspend (signs them out) |
+| GET / POST / PATCH / DELETE | `/admin/genres` | Plus `POST /admin/genres/reorder` |
+| GET / POST / PUT / DELETE | `/admin/home-sections` | Home page rows; plus `POST /admin/home-sections/reorder` |
+| GET / PATCH | `/admin/playlists` · `/admin/playlists/:id` | Mark playlists as curated |
+
 ### Uploads and audio processing
 
 1. The artist uploads a WAV, FLAC, MP3, M4A, AIFF or OGG file (up to `MAX_AUDIO_MB`, default 1 GB).
@@ -131,6 +146,6 @@ Auth uses httpOnly cookies (15-minute access token, 30-day refresh token). Mobil
 1. ✅ Project setup, data models, auth
 2. ✅ Artist studio: upload → ffmpeg processing → track management, artist profile
 3. ✅ Listener app: home feed, search, artist/genre/playlist/song pages, full player and queue, likes, follows, library
-4. Admin panel: approvals, home page curation, users, genres
+4. ✅ Admin panel: artist and track approvals, users and roles, home page rows (CMS), genres, curated playlists, stats
 5. Partner API: API keys, catalog, previews, sales and download links
 6. Deployment on the OVH VPS (Nginx, SSL, PM2)
