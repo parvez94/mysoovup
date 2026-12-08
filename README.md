@@ -80,13 +80,29 @@ All endpoints are under `/api`. Errors always look like:
 | POST | `/auth/logout-all` | Signs out every device |
 | GET | `/auth/me` | Current user and artist profile |
 | GET | `/genres` | Active genres |
+| GET | `/studio/overview` | Artist stats and recent uploads (artist only) |
+| GET | `/studio/tracks` | Artist's tracks, `?status=` filter |
+| POST | `/studio/tracks` | Multipart: `audio` file, optional `cover`, `title`, `genres`, `featuredArtists`, `explicit` |
+| GET / PATCH / DELETE | `/studio/tracks/:id` | Read, edit details and sale price, delete |
+| POST | `/studio/tracks/:id/cover` | Replace cover (`image` field) |
+| POST | `/studio/tracks/:id/publish` · `/unpublish` · `/reprocess` | Track actions |
+| PATCH | `/studio/profile` | Artist name, bio, country, links |
+| POST | `/studio/profile/avatar` · `/banner` | Profile images (`image` field) |
+
+### Uploads and audio processing
+
+1. The artist uploads a WAV, FLAC, MP3, M4A, AIFF or OGG file (up to `MAX_AUDIO_MB`).
+2. The original is kept privately in `storage/originals` (used later for partner downloads).
+3. A background job runs ffmpeg to make a 256 kbps AAC streaming file, a 30-second preview, a waveform and the duration, and pulls embedded cover art if the artist didn't add one.
+4. Streaming files, previews and images are served from `/media/...` with range support for instant seeking.
+5. Publishing needs finished audio and cover art. Approved artists go live immediately; new artists' tracks wait in review until an admin approves the artist.
 
 Auth uses httpOnly cookies (15-minute access token, 30-day refresh token). Mobile apps can send `Authorization: Bearer <token>` instead.
 
 ## Roadmap
 
 1. ✅ Project setup, data models, auth
-2. Artist studio: upload → ffmpeg processing → track and release management
+2. ✅ Artist studio: upload → ffmpeg processing → track management, artist profile
 3. Listener app: home feed, search, artist/album/playlist pages, persistent player, likes, library
 4. Admin panel: approvals, home page curation, users, genres
 5. Partner API: API keys, catalog, previews, sales and download links

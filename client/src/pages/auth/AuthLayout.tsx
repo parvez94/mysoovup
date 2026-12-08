@@ -9,8 +9,13 @@ function Bars() {
       {heights.map((h, i) => (
         <span
           key={i}
-          className="w-full origin-bottom rounded-full bg-amber/85 motion-safe:animate-[rise_900ms_cubic-bezier(.2,.8,.2,1)_both]"
-          style={{ height: `${h}%`, animationDelay: `${i * 35}ms`, opacity: 0.35 + (h / 100) * 0.65 }}
+          className="w-full origin-bottom rounded-full motion-safe:animate-[rise_900ms_cubic-bezier(.2,.8,.2,1)_both]"
+          style={{
+            height: `${h}%`,
+            animationDelay: `${i * 35}ms`,
+            background: 'linear-gradient(to top, var(--color-coral), var(--color-pink) 60%, var(--color-gold))',
+            opacity: 0.45 + (h / 100) * 0.55,
+          }}
         />
       ))}
       <style>{`@keyframes rise { from { transform: scaleY(0.04) } to { transform: scaleY(1) } }`}</style>
@@ -22,14 +27,19 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <div className="relative hidden flex-col justify-between overflow-hidden bg-velvet p-12 lg:flex">
-        <Logo />
-        <div>
+        <div
+          className="pointer-events-none absolute -bottom-40 -left-24 size-[640px] rounded-full opacity-40 blur-3xl"
+          style={{ background: 'radial-gradient(circle, var(--color-pink), transparent 65%)' }}
+          aria-hidden
+        />
+        <Logo className="relative" />
+        <div className="relative">
           <Bars />
           <p className="mt-10 max-w-md font-display text-5xl leading-[1.02] font-extrabold tracking-tight">
             Music straight from the artists who make it.
           </p>
         </div>
-        <p className="text-sm text-dusk">© {new Date().getFullYear()} mysoovup</p>
+        <p className="relative text-sm text-dusk">© {new Date().getFullYear()} mysoovup</p>
       </div>
 
       <div className="flex flex-col px-6 py-8 sm:px-12">

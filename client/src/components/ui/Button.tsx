@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 type Variant = 'primary' | 'secondary' | 'ghost';
 
 const styles: Record<Variant, string> = {
-  primary: 'bg-mist text-night hover:bg-white',
+  primary: 'bg-sunset text-white glow hover:brightness-110',
   secondary: 'border border-haze text-mist hover:border-mist',
   ghost: 'text-dusk hover:text-mist',
 };

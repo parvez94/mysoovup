@@ -7,6 +7,9 @@ import mongoose from 'mongoose';
 import { env, isProd } from './config/env.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
+import { studioRouter } from './modules/studio/studio.routes.js';
+import { FOLDERS, PUBLIC_FOLDERS, STORAGE_ROOT, ensureStorageDirs } from './services/storage.js';
+import path from 'node:path';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 
 export function createApp() {
@@ -27,6 +30,17 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api', catalogRouter);
+  app.use('/api/studio', studioRouter);
+
+  // Public media (streaming audio, previews, images). Supports range requests for seeking.
+  // In production Nginx serves this folder directly; this is the fallback.
+  ensureStorageDirs();
+  for (const folder of PUBLIC_FOLDERS) {
+    app.use(
+      `/media/${FOLDERS[folder]}`,
+      express.static(path.join(STORAGE_ROOT, FOLDERS[folder]), { immutable: true, maxAge: '365d', fallthrough: false, index: false }),
+    );
+  }
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

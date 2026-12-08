@@ -12,7 +12,7 @@ export function PlayerBar() {
     >
       {/* Progress line along the top edge on mobile */}
       <div className="absolute inset-x-0 top-0 h-0.5 bg-smoke md:hidden" aria-hidden>
-        <div className="h-full w-0 bg-amber" />
+        <div className="h-full w-0 bg-sunset" />
       </div>
 
       <div className="flex min-w-0 items-center gap-3">
@@ -33,7 +33,7 @@ export function PlayerBar() {
           </button>
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-full bg-amber text-night transition-transform hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+            className="grid size-10 place-items-center rounded-full bg-sunset text-white glow transition-transform hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
             aria-label="Play"
             disabled
           >
@@ -49,7 +49,7 @@ export function PlayerBar() {
         <div className="hidden w-full items-center gap-2 text-[11px] text-dusk tabular-nums md:flex">
           <span className="w-9 text-right">0:00</span>
           <div className="h-1 flex-1 rounded-full bg-smoke">
-            <div className="h-full w-0 rounded-full bg-amber" />
+            <div className="h-full w-0 rounded-full bg-sunset" />
           </div>
           <span className="w-9">0:00</span>
         </div>

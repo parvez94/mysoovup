@@ -26,13 +26,18 @@ export function HomePage() {
   });
 
   return (
-    <div className="pt-2">
-      <h1 className="text-4xl leading-[1.05] font-extrabold md:text-6xl">
+    <div className="relative pt-2">
+      <div
+        className="pointer-events-none absolute -top-40 -left-24 h-[420px] w-[720px] max-w-[120vw] opacity-50 blur-3xl"
+        style={{ background: 'radial-gradient(ellipse at 30% 40%, var(--color-coral), var(--color-pink) 35%, transparent 70%)' }}
+        aria-hidden
+      />
+      <h1 className="text-sunset relative pb-1 text-4xl leading-[1.05] font-extrabold md:text-6xl">
         {greeting()}
         {user ? `, ${user.displayName.split(' ')[0]}` : ''}
       </h1>
 
-      <section className="mt-12" aria-labelledby="new-releases">
+      <section className="relative mt-12" aria-labelledby="new-releases">
         <h2 id="new-releases" className="text-2xl font-bold">
           New releases
         </h2>

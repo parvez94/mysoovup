@@ -81,7 +81,7 @@ export function TopBar() {
           <Link to="/register" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-dusk hover:text-mist sm:inline-block">
             Sign up
           </Link>
-          <Link to="/login" className="rounded-full bg-mist px-5 py-2 text-sm font-semibold text-night hover:bg-white">
+          <Link to="/login" className="rounded-full bg-sunset px-5 py-2 text-sm font-semibold text-white hover:brightness-110">
             Sign in
           </Link>
         </div>

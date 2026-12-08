@@ -8,6 +8,9 @@ const EnvSchema = z.object({
   JWT_REFRESH_SECRET: z.string().min(16, 'JWT_REFRESH_SECRET must be at least 16 characters'),
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   STORAGE_DIR: z.string().default('./storage'),
+  FFMPEG_PATH: z.string().default('ffmpeg'),
+  FFPROBE_PATH: z.string().default('ffprobe'),
+  MAX_AUDIO_MB: z.coerce.number().default(300),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
 });

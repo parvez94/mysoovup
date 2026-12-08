@@ -56,7 +56,7 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         {user ? (
           <NavLink to="/library/liked" className={linkClass}>
-            <span className="grid size-9 place-items-center rounded-[var(--radius-cover)] bg-gradient-to-br from-[#6d4fc2] to-[#2e2639]">
+            <span className="grid size-9 place-items-center rounded-[var(--radius-cover)] bg-sunset">
               <Heart className="size-4 fill-mist text-mist" aria-hidden />
             </span>
             Liked songs

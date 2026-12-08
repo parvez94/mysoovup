@@ -5,6 +5,12 @@ import { HomePage } from '@/pages/Home';
 import { LoginPage } from '@/pages/auth/Login';
 import { RegisterPage } from '@/pages/auth/Register';
 import { NotFoundPage, PlaceholderPage } from '@/pages/Placeholder';
+import { StudioLayout } from '@/pages/studio/StudioLayout';
+import { StudioOverviewPage } from '@/pages/studio/StudioOverview';
+import { StudioTracksPage } from '@/pages/studio/StudioTracks';
+import { StudioUploadPage } from '@/pages/studio/StudioUpload';
+import { StudioTrackEditPage } from '@/pages/studio/StudioTrackEdit';
+import { StudioProfilePage } from '@/pages/studio/StudioProfile';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -32,12 +38,19 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'studio/*',
+        path: 'studio',
         element: (
           <RequireRole roles={['artist']}>
-            <PlaceholderPage title="Artist studio" description="Upload tracks, build releases and see who's listening. Coming in the next build." />
+            <StudioLayout />
           </RequireRole>
         ),
+        children: [
+          { index: true, element: <StudioOverviewPage /> },
+          { path: 'tracks', element: <StudioTracksPage /> },
+          { path: 'tracks/:id', element: <StudioTrackEditPage /> },
+          { path: 'upload', element: <StudioUploadPage /> },
+          { path: 'profile', element: <StudioProfilePage /> },
+        ],
       },
       {
         path: 'admin/*',

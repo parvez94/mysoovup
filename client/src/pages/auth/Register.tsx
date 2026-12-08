@@ -59,8 +59,8 @@ export function RegisterPage() {
             {TYPES.map(({ value, label, text, icon: Icon }) => (
               <label
                 key={value}
-                className={`cursor-pointer rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-amber ${
-                  accountType === value ? 'border-mist bg-smoke' : 'border-smoke hover:border-haze'
+                className={`cursor-pointer rounded-xl border p-3.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-coral ${
+                  accountType === value ? 'border-coral bg-coral/10' : 'border-smoke hover:border-haze'
                 }`}
               >
                 <input type="radio" name="accountType" value={value} checked={accountType === value} onChange={() => setAccountType(value)} className="sr-only" />

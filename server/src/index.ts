@@ -1,6 +1,8 @@
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { createApp } from './app.js';
+import { ffmpegAvailable } from './services/ffmpeg.js';
+import { resumePendingJobs } from './services/processing.js';
 
 async function main() {
   await connectDB();
@@ -8,6 +10,12 @@ async function main() {
   const server = app.listen(env.PORT, () => {
     console.log(`🎧 mysoovup API running on http://localhost:${env.PORT}`);
   });
+
+  if (await ffmpegAvailable()) {
+    await resumePendingJobs();
+  } else {
+    console.warn('⚠️  ffmpeg not found. Uploads will fail to process until it is installed (Mac: brew install ffmpeg).');
+  }
 
   const shutdown = async (signal: string) => {
     console.log(`\n${signal} received, shutting down...`);

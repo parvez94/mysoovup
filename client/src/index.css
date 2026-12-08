@@ -1,25 +1,40 @@
 @import 'tailwindcss';
 
 /*
- * mysoovup design tokens
- * Night plum base, lilac text, one warm "stage light" amber accent reserved for
- * playback: play buttons, progress, the now-playing state.
+ * mysoovup design tokens — "Sunset"
+ * Warm dark base, a coral → pink gradient as the brand and playback color,
+ * and gold for small highlights (badges, verified marks, stats).
  */
 @theme {
-  --color-night: #15111c; /* app background */
-  --color-velvet: #1e1828; /* raised surfaces: sidebar, player, cards on hover */
-  --color-smoke: #2e2639; /* borders, inputs, hover fills */
-  --color-haze: #463c55; /* stronger borders, scrollbar */
-  --color-mist: #ebe5f3; /* primary text */
-  --color-dusk: #a79db8; /* secondary text */
-  --color-amber: #f5b544; /* playback accent */
-  --color-amber-deep: #d9952a;
-  --color-danger: #f07178;
+  --color-night: #170f1a; /* app background */
+  --color-velvet: #221727; /* raised surfaces: sidebar, player, menus */
+  --color-smoke: #33243a; /* borders, inputs, hover fills */
+  --color-haze: #4d3856; /* stronger borders, scrollbar */
+  --color-mist: #fff4ee; /* primary text */
+  --color-dusk: #bfa9b8; /* secondary text */
+  --color-coral: #ff6b3d;
+  --color-pink: #ff3d7f;
+  --color-gold: #ffc23d;
+  --color-success: #3ddc97;
+  --color-danger: #ff5a6a;
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
   --radius-cover: 6px;
+}
+
+@utility bg-sunset {
+  background-image: linear-gradient(120deg, var(--color-coral), var(--color-pink));
+}
+@utility text-sunset {
+  background-image: linear-gradient(100deg, var(--color-coral), var(--color-pink) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility glow {
+  box-shadow: 0 8px 32px -6px color-mix(in oklab, var(--color-pink) 55%, transparent);
 }
 
 @layer base {
@@ -40,12 +55,12 @@
     font-optical-sizing: auto;
   }
   :focus-visible {
-    outline: 2px solid var(--color-amber);
+    outline: 2px solid var(--color-coral);
     outline-offset: 2px;
     border-radius: 4px;
   }
   ::selection {
-    background: color-mix(in oklab, var(--color-amber) 40%, transparent);
+    background: color-mix(in oklab, var(--color-pink) 45%, transparent);
   }
   * {
     scrollbar-width: thin;
