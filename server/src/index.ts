@@ -1,7 +1,7 @@
 import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { createApp } from './app.js';
-import { ffmpegAvailable } from './services/ffmpeg.js';
+import { FFMPEG, ffmpegAvailable } from './services/ffmpeg.js';
 import { resumePendingJobs } from './services/processing.js';
 
 async function main() {
@@ -15,9 +15,10 @@ async function main() {
   server.headersTimeout = 65 * 1000;
 
   if (await ffmpegAvailable()) {
+    console.log(`🎛️  ffmpeg ready (${FFMPEG.includes('node_modules') ? 'bundled' : FFMPEG})`);
     await resumePendingJobs();
   } else {
-    console.warn('⚠️  ffmpeg not found. Uploads will fail to process until it is installed (Mac: brew install ffmpeg).');
+    console.warn('⚠️  ffmpeg not found. Uploads can not be processed. Run npm install again, or set FFMPEG_PATH in server/.env.');
   }
 
   const shutdown = async (signal: string) => {

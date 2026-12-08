@@ -30,7 +30,7 @@ mysoovup/
 
 ## Run it locally (VS Code)
 
-Requirements: **Node.js 20+** and **ffmpeg** installed and on your PATH (needed from the upload phase on).
+Requirements: **Node.js 20+**. ffmpeg comes bundled (`ffmpeg-static`), so nothing else to install. If your npm blocks install scripts, run `npm install-scripts approve esbuild fsevents ffmpeg-static` once.
 
 1. Install everything from the project root:
    ```bash

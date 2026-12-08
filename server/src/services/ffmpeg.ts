@@ -1,5 +1,25 @@
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
 import { env } from '../config/env.js';
+
+/**
+ * Which ffmpeg/ffprobe to run, in order of preference:
+ * 1. FFMPEG_PATH / FFPROBE_PATH from .env, if set
+ * 2. The copies bundled with the app (ffmpeg-static, @ffprobe-installer) — no system install needed
+ * 3. Whatever is installed on the system PATH
+ */
+const require = createRequire(import.meta.url);
+function bundled(load: () => string | null | undefined) {
+  try {
+    const p = load();
+    return p && existsSync(p) ? p : undefined;
+  } catch {
+    return undefined;
+  }
+}
+export const FFMPEG = env.FFMPEG_PATH || bundled(() => require('ffmpeg-static') as string | null) || 'ffmpeg';
+export const FFPROBE = env.FFPROBE_PATH || bundled(() => (require('@ffprobe-installer/ffprobe') as { path: string }).path) || 'ffprobe';
 
 /** Runs a command and resolves with stdout (as a Buffer). Rejects with stderr on failure. */
 function run(cmd: string, args: string[], timeoutMs = 10 * 60_000): Promise<Buffer> {
@@ -27,8 +47,8 @@ function run(cmd: string, args: string[], timeoutMs = 10 * 60_000): Promise<Buff
 
 export async function ffmpegAvailable() {
   try {
-    await run(env.FFMPEG_PATH, ['-version'], 10_000);
-    await run(env.FFPROBE_PATH, ['-version'], 10_000);
+    await run(FFMPEG, ['-version'], 10_000);
+    await run(FFPROBE, ['-version'], 10_000);
     return true;
   } catch {
     return false;
@@ -44,7 +64,7 @@ export interface ProbeResult {
 }
 
 export async function probe(file: string): Promise<ProbeResult> {
-  const out = await run(env.FFPROBE_PATH, ['-v', 'error', '-show_entries', 'format=duration,format_name,bit_rate:stream=codec_type', '-of', 'json', file]);
+  const out = await run(FFPROBE, ['-v', 'error', '-show_entries', 'format=duration,format_name,bit_rate:stream=codec_type', '-of', 'json', file]);
   const json = JSON.parse(out.toString()) as {
     format?: { duration?: string; format_name?: string; bit_rate?: string };
     streams?: Array<{ codec_type?: string }>;
@@ -63,7 +83,7 @@ export const STREAM_BITRATE_KBPS = 256;
 
 /** Full-length streaming file: AAC in .m4a with the index at the front, so playback and seeking start instantly. */
 export async function transcodeStream(input: string, output: string) {
-  await run(env.FFMPEG_PATH, [
+  await run(FFMPEG, [
     '-y', '-i', input,
     '-vn', '-map_metadata', '-1',
     '-ac', '2', '-ar', '44100',
@@ -78,7 +98,7 @@ export async function makePreview(input: string, output: string, durationSec: nu
   const clip = Math.min(length, Math.max(1, durationSec));
   const start = durationSec > clip ? Math.min(Math.floor(durationSec * 0.3), durationSec - clip) : 0;
   const fadeOutStart = Math.max(0, clip - 2);
-  await run(env.FFMPEG_PATH, [
+  await run(FFMPEG, [
     '-y', '-ss', String(start), '-t', String(clip), '-i', input,
     '-vn', '-map_metadata', '-1',
     '-af', `afade=t=in:d=1,afade=t=out:st=${fadeOutStart}:d=2`,
@@ -90,7 +110,7 @@ export async function makePreview(input: string, output: string, durationSec: nu
 
 /** ~`points` peak values between 0 and 1, for drawing a waveform. */
 export async function waveform(input: string, points = 200): Promise<number[]> {
-  const pcm = await run(env.FFMPEG_PATH, ['-v', 'error', '-i', input, '-ac', '1', '-ar', '4000', '-f', 's16le', '-acodec', 'pcm_s16le', '-']);
+  const pcm = await run(FFMPEG, ['-v', 'error', '-i', input, '-ac', '1', '-ar', '4000', '-f', 's16le', '-acodec', 'pcm_s16le', '-']);
   const samples = Math.floor(pcm.length / 2);
   if (samples === 0) return Array(points).fill(0);
   const per = Math.max(1, Math.floor(samples / points));
@@ -110,5 +130,5 @@ export async function waveform(input: string, points = 200): Promise<number[]> {
 
 /** Pulls embedded cover art (common in MP3/FLAC files) out as a JPEG. */
 export async function extractCover(input: string, output: string) {
-  await run(env.FFMPEG_PATH, ['-y', '-i', input, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=1000:1000:force_original_aspect_ratio=decrease', output], 60_000);
+  await run(FFMPEG, ['-y', '-i', input, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=1000:1000:force_original_aspect_ratio=decrease', output], 60_000);
 }
