@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { accessSync, chmodSync, constants, existsSync } from 'node:fs';
 import { env } from '../config/env.js';
 
 /**
@@ -13,7 +13,14 @@ const require = createRequire(import.meta.url);
 function bundled(load: () => string | null | undefined) {
   try {
     const p = load();
-    return p && existsSync(p) ? p : undefined;
+    if (!p || !existsSync(p)) return undefined;
+    // Some installs drop the "executable" permission on these binaries; restore it.
+    try {
+      accessSync(p, constants.X_OK);
+    } catch {
+      chmodSync(p, 0o755);
+    }
+    return p;
   } catch {
     return undefined;
   }
