@@ -30,6 +30,12 @@ export function createApp() {
     res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
   });
 
+  // While MongoDB is (re)connecting, answer API calls with a clear 503 instead of hanging.
+  app.use('/api', (req, res, next) => {
+    if (mongoose.connection.readyState === 1 || req.path === '/health') return next();
+    res.status(503).json({ error: { message: 'mysoovup is starting up. Try again in a few seconds.', code: 'DB_UNAVAILABLE' } });
+  });
+
   app.use('/api/auth', authRouter);
   app.use('/api', catalogRouter);
   app.use('/api', listenerRouter);

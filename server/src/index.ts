@@ -5,7 +5,8 @@ import { FFMPEG, FFPROBE, ffmpegAvailable } from './services/ffmpeg.js';
 import { resumePendingJobs } from './services/processing.js';
 
 async function main() {
-  await connectDB();
+  // Start the web server first, so the app gets a clear "database not ready" answer
+  // instead of a refused connection while MongoDB is still connecting.
   const app = createApp();
   const server = app.listen(env.PORT, () => {
     console.log(`🎧 mysoovup API running on http://localhost:${env.PORT}`);
@@ -17,10 +18,14 @@ async function main() {
   const ff = await ffmpegAvailable();
   if (ff.ok) {
     console.log(`🎛️  ffmpeg ready (${FFMPEG.includes('node_modules') ? 'bundled' : FFMPEG}, probe: ${FFPROBE.includes('node_modules') ? 'bundled' : FFPROBE})`);
-    await resumePendingJobs();
   } else {
     console.warn(`⚠️  ffmpeg can't run, so uploads won't be processed.\n   Reason: ${ff.reason}`);
   }
+
+  // Keeps retrying until MongoDB is reachable; resumes unfinished audio jobs once it is.
+  void connectDB(undefined, async () => {
+    if (ff.ok) await resumePendingJobs();
+  });
 
   const shutdown = async (signal: string) => {
     console.log(`\n${signal} received, shutting down...`);
