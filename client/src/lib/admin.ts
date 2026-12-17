@@ -12,6 +12,8 @@ export interface AdminStats {
   plays30: number;
   likes: number;
   playsByDay: Array<{ date: string; plays: number }>;
+  aiReview: number;
+  aiDetector: string | null;
 }
 
 export interface AdminArtist {
@@ -47,6 +49,11 @@ export interface AdminTrack {
   playCount: number;
   likeCount: number;
   sale?: { enabled: boolean; priceCents?: number };
+  aiDeclaration?: 'human' | 'assisted' | 'ai';
+  aiStatus: 'cleared' | 'needs_review' | 'ai';
+  aiCheck?: { status: 'pending' | 'done' | 'failed' | 'skipped'; score?: number; provider?: string; error?: string };
+  aiReview?: { decision: 'human' | 'ai'; note?: string; at: string };
+  aiAppeal?: { requestedAt: string; message?: string };
   createdAt: string;
   publishedAt?: string;
 }

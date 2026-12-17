@@ -141,3 +141,13 @@ export async function waveform(input: string, points = 200): Promise<number[]> {
 export async function extractCover(input: string, output: string) {
   await run(FFMPEG, ['-y', '-i', input, '-map', '0:v:0', '-frames:v', '1', '-vf', 'scale=1000:1000:force_original_aspect_ratio=decrease', output], 60_000);
 }
+
+/**
+ * Excerpt sent to the AI-music detector: up to 60 seconds from about a quarter into the song,
+ * as a high-bitrate MP3 so it uploads quickly but keeps the detail detectors look at.
+ */
+export async function makeDetectionExcerpt(input: string, output: string, durationSec: number, length = 60) {
+  const clip = Math.min(length, Math.max(1, durationSec));
+  const start = durationSec > clip ? Math.min(Math.floor(durationSec * 0.25), durationSec - clip) : 0;
+  await run(FFMPEG, ['-y', '-ss', String(start), '-t', String(clip), '-i', input, '-vn', '-map_metadata', '-1', '-ac', '2', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '320k', output]);
+}

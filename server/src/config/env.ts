@@ -12,6 +12,11 @@ const EnvSchema = z.object({
   FFMPEG_PATH: z.string().optional(),
   FFPROBE_PATH: z.string().optional(),
   MAX_AUDIO_MB: z.coerce.number().default(1024),
+  // AI-generated music check (Sightengine). Without keys, every song waits for an admin review.
+  SIGHTENGINE_API_USER: z.string().optional(),
+  SIGHTENGINE_API_SECRET: z.string().optional(),
+  AI_SCORE_BLOCK: z.coerce.number().min(0).max(1).default(0.85), // at or above: AI, not sellable
+  AI_SCORE_REVIEW: z.coerce.number().min(0).max(1).default(0.5), // at or above: admin reviews it
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(8).optional(),
 });

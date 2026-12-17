@@ -58,8 +58,19 @@ const PILL: Record<string, string> = {
   suspended: 'bg-danger/15 text-danger',
   removed: 'bg-danger/15 text-danger',
   failed: 'bg-danger/15 text-danger',
+  cleared: 'bg-success/15 text-success',
+  needs_review: 'bg-gold/15 text-gold',
+  ai_generated: 'bg-danger/15 text-danger',
 };
-const LABEL: Record<string, string> = { pending_review: 'In review', published: 'Live', approved: 'Approved', pending: 'Pending' };
+const LABEL: Record<string, string> = {
+  pending_review: 'In review',
+  published: 'Live',
+  approved: 'Approved',
+  pending: 'Pending',
+  cleared: 'Cleared for sale',
+  needs_review: 'Needs review',
+  ai_generated: 'AI-generated',
+};
 
 export function StatusPill({ status }: { status: string }) {
   return (

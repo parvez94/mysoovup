@@ -10,6 +10,7 @@ import { WaveformPlayer } from '@/components/studio/WaveformPlayer';
 import { Field } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { Alert, ChipPicker, TextArea, Toggle } from '@/components/ui/Controls';
+import { AiDeclarationPicker, AiSaleStatus, type AiDeclaration } from '@/components/studio/AiDeclaration';
 
 interface FormState {
   title: string;
@@ -22,6 +23,7 @@ interface FormState {
   lyrics: string;
   saleEnabled: boolean;
   price: string;
+  aiDeclaration?: AiDeclaration;
 }
 
 function toForm(t: StudioTrack): FormState {
@@ -36,6 +38,7 @@ function toForm(t: StudioTrack): FormState {
     lyrics: t.lyrics ?? '',
     saleEnabled: t.sale.enabled,
     price: t.sale.priceCents ? (t.sale.priceCents / 100).toFixed(2) : '',
+    aiDeclaration: t.aiDeclaration,
   };
 }
 
@@ -85,6 +88,7 @@ export function StudioTrackEditPage() {
         isrc: form.isrc,
         lyrics: form.lyrics,
         sale: { enabled: form.saleEnabled, priceCents: priceCents || undefined, currency: 'USD' },
+        aiDeclaration: form.aiDeclaration,
       });
       await invalidate();
       setMessage({ tone: 'success', text: 'Changes saved.' });
@@ -219,12 +223,28 @@ export function StudioTrackEditPage() {
           <Field label="ISRC" hint="Optional. The code your distributor gave this recording." value={form.isrc} onChange={(e) => set('isrc', e.target.value)} error={fields.isrc} placeholder="US-ABC-24-00001" />
           <Toggle checked={form.explicit} onChange={(v) => set('explicit', v)} label="Explicit lyrics" />
           <TextArea label="Lyrics" rows={6} value={form.lyrics} onChange={(e) => set('lyrics', e.target.value)} />
+          <AiDeclarationPicker value={form.aiDeclaration} onChange={(v) => set('aiDeclaration', v)} error={fields.aiDeclaration} />
+          {!track.aiDeclaration && <p className="-mt-3 text-sm text-gold">Please answer this question and save, so your song can be checked for sale.</p>}
         </section>
 
         <section className="space-y-5 rounded-xl border border-smoke bg-velvet p-5" aria-labelledby="selling">
           <h3 id="selling" className="text-xl font-bold">
             Selling
           </h3>
+          <AiSaleStatus
+            status={track.aiStatus}
+            scanStatus={track.aiCheck.status}
+            appealRequested={!!track.aiAppeal}
+            onRequestReview={async (message) => {
+              try {
+                await api.post(`/studio/tracks/${id}/ai-review`, { message });
+                await invalidate();
+                setMessage({ tone: 'success', text: 'Review requested. The team will listen and get back to you.' });
+              } catch (err) {
+                setMessage({ tone: 'danger', text: getApiError(err).message });
+              }
+            }}
+          />
           <Toggle
             checked={form.saleEnabled}
             onChange={(v) => set('saleEnabled', v)}

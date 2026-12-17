@@ -5,6 +5,7 @@ import { uniqueSlug } from '../../utils/slug.js';
 import { moveInto, newKey, publicUrl, removeKey } from '../../services/storage.js';
 import { enqueueTrack } from '../../services/processing.js';
 import { clearHomeCache } from '../catalog/catalog.routes.js';
+import { isSellable } from '../../services/aiPolicy.js';
 import type { CreateTrackInput, UpdateTrackInput } from './studio.schemas.js';
 
 type UploadedFile = Express.Multer.File;
@@ -15,6 +16,9 @@ export function studioTrackJSON(track: TrackDoc, opts: { waveform?: boolean } = 
   const { audio, waveform, ...rest } = t;
   return {
     ...rest,
+    // The artist sees the outcome and whether a scan ran, not the raw detector score.
+    aiCheck: { status: track.aiCheck?.status ?? 'pending' },
+    sellable: isSellable(track),
     streamUrl: publicUrl(track.audio?.streamKey),
     previewUrl: publicUrl(track.audio?.previewKey),
     originalFormat: track.audio?.originalFormat,
@@ -69,8 +73,14 @@ export async function getOwnTrack(artist: ArtistDoc, id: string, withWaveform = 
 
 export async function updateTrack(artist: ArtistDoc, id: string, input: UpdateTrackInput) {
   const track = await getOwnTrack(artist, id);
-  const { sale, isrc, ...details } = input;
+  const { sale, isrc, aiDeclaration, ...details } = input;
   track.set(details);
+  if (aiDeclaration && aiDeclaration !== track.aiDeclaration) {
+    // A changed answer needs a fresh decision; an earlier admin review no longer applies.
+    track.aiDeclaration = aiDeclaration;
+    track.set('aiReview', undefined);
+    track.set('aiAppeal', undefined);
+  }
   if (isrc !== undefined) track.isrc = isrc || undefined;
   if (sale) track.set('sale', sale);
   // Editing a rejected track sends it back to draft so the artist can resubmit.
@@ -144,6 +154,18 @@ export async function deleteTrack(artist: ArtistDoc, id: string) {
     PlaylistItemModel.deleteMany({ track: track._id }),
   ]);
   await track.deleteOne();
+}
+
+/** The artist asks an admin to listen again after the song was flagged as AI or is waiting. */
+export async function requestAiReview(artist: ArtistDoc, id: string, message?: string) {
+  const track = await getOwnTrack(artist, id);
+  if (track.aiStatus === 'cleared') throw AppError.badRequest('This track is already cleared for sale');
+  if (track.aiReview?.decision === 'ai' && track.aiAppeal?.requestedAt && track.aiReview.at && track.aiAppeal.requestedAt > track.aiReview.at) {
+    throw AppError.badRequest('A review is already waiting');
+  }
+  track.set('aiAppeal', { requestedAt: new Date(), message: message || undefined });
+  await track.save();
+  return track;
 }
 
 export async function reprocessTrack(artist: ArtistDoc, id: string) {

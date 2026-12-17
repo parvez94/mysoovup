@@ -25,6 +25,7 @@ export function TrackTable({ tracks }: { tracks: StudioTrack[] }) {
                 <Link to={`/studio/tracks/${t.id}`} className="flex min-w-0 items-center gap-3 font-semibold hover:underline">
                   <Cover src={t.coverUrl} alt="" className="size-11" />
                   <span className="truncate">{t.title}</span>
+                  {t.aiStatus === 'ai' && <span className="shrink-0 rounded-sm border border-dusk/50 px-1 text-[9px] font-bold text-mist">AI</span>}
                 </Link>
               </td>
               <td className="px-4 py-3">

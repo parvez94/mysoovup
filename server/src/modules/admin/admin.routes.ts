@@ -10,6 +10,15 @@ import { publicUrl } from '../../services/storage.js';
 import { clearHomeCache } from '../catalog/catalog.routes.js';
 import { toPlaylistCards, type LeanPlaylist } from '../catalog/playlists.service.js';
 import { setArtistStatus, setTrackStatus, setUserAccess } from './admin.service.js';
+import { enqueueAiScan } from '../../services/processing.js';
+import { activeDetector } from '../../services/aiDetect.js';
+
+/** Songs an admin has to listen to: needs_review, or flagged as AI and the artist asked for a second look. */
+const AI_REVIEW_FILTER = {
+  'processing.status': 'ready',
+  status: { $ne: 'removed' },
+  $or: [{ aiStatus: 'needs_review' }, { aiStatus: 'ai', 'aiAppeal.requestedAt': { $exists: true } }],
+};
 
 /** Everything under /api/admin requires an admin account. */
 export const adminRouter = Router();
@@ -30,7 +39,7 @@ type ListQuery = z.infer<typeof listQuery>;
 adminRouter.get('/stats', async (_req, res) => {
   const since7 = new Date(Date.now() - 7 * 864e5);
   const since30 = new Date(Date.now() - 30 * 864e5);
-  const [users, newUsers, artistsByStatus, tracksByStatus, plays7, plays30, likes, playsByDay] = await Promise.all([
+  const [users, newUsers, artistsByStatus, tracksByStatus, plays7, plays30, likes, playsByDay, aiReview] = await Promise.all([
     UserModel.estimatedDocumentCount(),
     UserModel.countDocuments({ createdAt: { $gte: since7 } }),
     ArtistModel.aggregate<{ _id: string; n: number }>([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
@@ -43,6 +52,7 @@ adminRouter.get('/stats', async (_req, res) => {
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, n: { $sum: 1 } } },
       { $sort: { _id: 1 } },
     ]),
+    TrackModel.countDocuments(AI_REVIEW_FILTER),
   ]);
   const toMap = (rows: Array<{ _id: string; n: number }>) => Object.fromEntries(rows.map((r) => [r._id, r.n]));
   res.json({
@@ -54,6 +64,8 @@ adminRouter.get('/stats', async (_req, res) => {
     plays30,
     likes,
     playsByDay: playsByDay.map((d) => ({ date: d._id, plays: d.n })),
+    aiReview,
+    aiDetector: activeDetector()?.name ?? null,
   });
 });
 
@@ -105,8 +117,9 @@ adminRouter.get('/tracks', validate(listQuery, 'query'), async (_req, res) => {
   const { q, status, page, limit } = res.locals.query as ListQuery;
   const filter: Record<string, unknown> = {};
   if (status === 'processing_failed') filter['processing.status'] = 'failed';
+  else if (status === 'ai_review') Object.assign(filter, AI_REVIEW_FILTER);
   else if (status) filter.status = status;
-  if (q) filter.$or = [{ title: rx(q) }, { artistName: rx(q) }];
+  if (q) filter.$and = [{ $or: [{ title: rx(q) }, { artistName: rx(q) }] }];
   const [rows, total] = await Promise.all([
     TrackModel.find(filter).select('+processing.detail').sort({ updatedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
     TrackModel.countDocuments(filter),
@@ -130,11 +143,43 @@ adminRouter.get('/tracks', validate(listQuery, 'query'), async (_req, res) => {
       playCount: t.playCount,
       likeCount: t.likeCount,
       sale: t.sale,
+      aiDeclaration: t.aiDeclaration,
+      aiStatus: t.aiStatus,
+      aiCheck: t.aiCheck,
+      aiReview: t.aiReview ? { decision: t.aiReview.decision, note: t.aiReview.note, at: t.aiReview.at } : undefined,
+      aiAppeal: t.aiAppeal?.requestedAt ? t.aiAppeal : undefined,
       createdAt: t.createdAt,
       publishedAt: t.publishedAt,
     })),
     total,
   });
+});
+
+/** Final say on whether a song is human-made (sellable) or AI-generated. */
+adminRouter.post(
+  '/tracks/:id/ai',
+  validate(z.object({ decision: z.enum(['human', 'ai']), note: z.string().trim().max(500).optional() })),
+  async (req, res) => {
+    const track = await TrackModel.findById(req.params.id);
+    if (!track) throw AppError.notFound('Track not found');
+    const { decision, note } = res.locals.body as { decision: 'human' | 'ai'; note?: string };
+    track.set('aiReview', { decision, note: note || undefined, by: req.user!.id, at: new Date() });
+    track.set('aiAppeal', undefined);
+    await track.save();
+    clearHomeCache();
+    res.json({ track: { id: track.id, aiStatus: track.aiStatus } });
+  },
+);
+
+adminRouter.post('/tracks/:id/ai-scan', async (req, res) => {
+  if (!activeDetector()) throw AppError.badRequest('No AI detector is set up. Add your Sightengine keys to server/.env.');
+  const track = await TrackModel.findById(req.params.id);
+  if (!track) throw AppError.notFound('Track not found');
+  if (track.processing?.status !== 'ready') throw AppError.badRequest("The audio hasn't finished processing");
+  track.set('aiCheck', { status: 'pending' });
+  await track.save();
+  enqueueAiScan(track.id);
+  res.json({ ok: true });
 });
 
 adminRouter.post(

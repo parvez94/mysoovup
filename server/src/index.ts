@@ -2,7 +2,7 @@ import { env } from './config/env.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { createApp } from './app.js';
 import { FFMPEG, FFPROBE, ffmpegAvailable } from './services/ffmpeg.js';
-import { resumePendingJobs } from './services/processing.js';
+import { backfillAiStatus, resumePendingJobs } from './services/processing.js';
 
 async function main() {
   // Start the web server first, so the app gets a clear "database not ready" answer
@@ -24,6 +24,7 @@ async function main() {
 
   // Keeps retrying until MongoDB is reachable; resumes unfinished audio jobs once it is.
   void connectDB(undefined, async () => {
+    await backfillAiStatus();
     if (ff.ok) await resumePendingJobs();
   });
 

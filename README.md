@@ -86,6 +86,7 @@ All endpoints are under `/api`. Errors always look like:
 | GET / PATCH / DELETE | `/studio/tracks/:id` | Read, edit details and sale price, delete |
 | POST | `/studio/tracks/:id/cover` | Replace cover (`image` field) |
 | POST | `/studio/tracks/:id/publish` · `/unpublish` · `/reprocess` | Track actions |
+| POST | `/studio/tracks/:id/ai-review` | Artist asks for a human review of an AI flag (`{ message? }`) |
 | PATCH | `/studio/profile` | Artist name, bio, country, links |
 | POST | `/studio/profile/avatar` · `/banner` | Profile images (`image` field) |
 
@@ -126,10 +127,27 @@ All endpoints are under `/api`. Errors always look like:
 | PATCH | `/admin/artists/:id` | `{ verified }` |
 | GET | `/admin/tracks?status=&q=` | `status` can also be `processing_failed` |
 | POST | `/admin/tracks/:id/approve` · `reject` · `remove` · `restore` | `reject` needs `{ reason }` |
+| POST | `/admin/tracks/:id/ai` | `{ decision: "human" \| "ai", note? }`; final say on the AI check |
+| POST | `/admin/tracks/:id/ai-scan` | Run the AI scan again |
 | GET / PATCH | `/admin/users` · `/admin/users/:id` | Change role or suspend (signs them out) |
 | GET / POST / PATCH / DELETE | `/admin/genres` | Plus `POST /admin/genres/reorder` |
 | GET / POST / PUT / DELETE | `/admin/home-sections` | Home page rows; plus `POST /admin/home-sections/reorder` |
 | GET / PATCH | `/admin/playlists` · `/admin/playlists/:id` | Mark playlists as curated |
+
+### AI-generated music check
+
+Only songs confirmed as made by people can be sold in partner stores. AI-generated songs still stream on mysoovup, with an "AI" label.
+
+1. **The artist answers at upload** (required): made by people, made with some AI help, or fully AI-generated.
+2. **Automatic scan** (Sightengine `ai_music` model): after processing, a 60-second excerpt of the original file is scored from 0 (human) to 1 (AI). Set `SIGHTENGINE_API_USER` / `SIGHTENGINE_API_SECRET` in `server/.env`. Without keys, nothing is cleared automatically.
+3. **One rule decides** (`server/src/services/aiPolicy.ts`), stored as `aiStatus`:
+   - an admin's decision always wins
+   - declared fully AI, or score ≥ `AI_SCORE_BLOCK` (0.85) → `ai`
+   - "some AI help", score ≥ `AI_SCORE_REVIEW` (0.5), no scan, or a failed scan → `needs_review`
+   - declared made by people with a low score → `cleared`
+4. **Admin → Tracks → AI review**: listen, then choose *Made by people* or *AI-generated*. Artists can ask for a review of an AI flag from the track page.
+
+A track is for sale only when `aiStatus` is `cleared` **and** the artist turned selling on. The partner API only ever returns those tracks.
 
 ### Uploads and audio processing
 

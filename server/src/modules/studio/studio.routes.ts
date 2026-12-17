@@ -6,7 +6,7 @@ import { validate } from '../../middleware/validate.js';
 import { imageUpload, trackUpload } from '../../middleware/upload.js';
 import { AppError } from '../../utils/AppError.js';
 import { moveInto, newKey, publicUrl, removeKey } from '../../services/storage.js';
-import { createTrackSchema, listTracksQuery, updateTrackSchema } from './studio.schemas.js';
+import { aiAppealSchema, createTrackSchema, listTracksQuery, updateTrackSchema } from './studio.schemas.js';
 import * as studio from './studio.service.js';
 import path from 'node:path';
 
@@ -117,6 +117,11 @@ studioRouter.post('/tracks/:id/publish', async (req, res) => {
 
 studioRouter.post('/tracks/:id/unpublish', async (req, res) => {
   const track = await studio.unpublishTrack(artistOf(res), idParam(req));
+  res.json({ track: studio.studioTrackJSON(track) });
+});
+
+studioRouter.post('/tracks/:id/ai-review', validate(aiAppealSchema), async (req, res) => {
+  const track = await studio.requestAiReview(artistOf(res), idParam(req), res.locals.body?.message);
   res.json({ track: studio.studioTrackJSON(track) });
 });
 

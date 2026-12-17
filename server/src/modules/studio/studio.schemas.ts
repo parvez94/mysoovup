@@ -38,10 +38,13 @@ export const trackDetailsSchema = z.object({
     .optional(),
 });
 
-export const createTrackSchema = trackDetailsSchema;
+const aiDeclaration = z.enum(['human', 'assisted', 'ai'], { message: 'Tell us how this track was made' });
+
+export const createTrackSchema = trackDetailsSchema.extend({ aiDeclaration });
 export type CreateTrackInput = z.infer<typeof createTrackSchema>;
 
 export const updateTrackSchema = trackDetailsSchema.partial().extend({
+  aiDeclaration: aiDeclaration.optional(),
   sale: z
     .object({
       enabled: z.boolean(),
@@ -59,3 +62,5 @@ export const listTracksQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
+
+export const aiAppealSchema = z.object({ message: z.string().trim().max(1000).optional() });

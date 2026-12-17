@@ -5,6 +5,7 @@ import { usePlayer } from '@/stores/player';
 import { Cover } from '@/components/Cover';
 import type { Artist, PlayContext, PlaylistCard, Track } from '@/lib/types';
 import { PlaylistArt } from './PlaylistArt';
+import { ArtistLinks } from './ArtistLinks';
 import { formatCount } from '@/lib/format';
 
 /** Horizontal row of cards with a heading. Scrolls sideways on small screens. */
@@ -64,13 +65,7 @@ export function TrackCard({ track, list, index, context }: { track: Track; list:
       </div>
       <p className={`mt-3 truncate font-semibold ${active ? 'text-coral' : ''}`}>{track.title}</p>
       <p className="truncate text-sm text-dusk">
-        {track.artist.slug ? (
-          <Link to={`/artist/${track.artist.slug}`} className="hover:text-mist hover:underline">
-            {track.artist.name}
-          </Link>
-        ) : (
-          track.artist.name
-        )}
+        <ArtistLinks track={{ ...track, featuredArtists: [], explicit: false }} />
       </p>
     </div>
   );

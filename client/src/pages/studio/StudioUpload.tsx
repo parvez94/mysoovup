@@ -7,6 +7,7 @@ import { useGenres, useStudioInvalidate, type StudioTrack } from '@/lib/studio';
 import { Field } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { Alert, ChipPicker, Toggle } from '@/components/ui/Controls';
+import { AiDeclarationPicker, type AiDeclaration } from '@/components/studio/AiDeclaration';
 
 const AUDIO_ACCEPT = '.wav,.flac,.mp3,.m4a,.aac,.aiff,.aif,.ogg';
 const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp';
@@ -27,6 +28,7 @@ export function StudioUploadPage() {
   const [featured, setFeatured] = useState('');
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [explicit, setExplicit] = useState(false);
+  const [aiDeclaration, setAiDeclaration] = useState<AiDeclaration>();
 
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -75,6 +77,7 @@ export function StudioUploadPage() {
     if (featured.trim()) form.append('featuredArtists', featured);
     selectedGenres.forEach((g) => form.append('genres', g));
     form.append('explicit', String(explicit));
+    if (aiDeclaration) form.append('aiDeclaration', aiDeclaration);
 
     try {
       const { data } = await api.post<{ track: StudioTrack }>('/studio/tracks', form, {
@@ -185,6 +188,7 @@ export function StudioUploadPage() {
           error={fields.genres}
         />
         <Toggle checked={explicit} onChange={setExplicit} label="Explicit lyrics" description="Mark this if the song has strong language." />
+        <AiDeclarationPicker value={aiDeclaration} onChange={setAiDeclaration} error={fields.aiDeclaration} />
 
         {uploading ? (
           <div aria-live="polite">
@@ -199,7 +203,7 @@ export function StudioUploadPage() {
           </div>
         ) : (
           <div className="flex gap-3 pt-2">
-            <Button type="submit" disabled={!title.trim()}>
+            <Button type="submit" disabled={!title.trim() || !aiDeclaration}>
               Upload track
             </Button>
             <Button type="button" variant="ghost" onClick={() => navigate('/studio')}>

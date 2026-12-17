@@ -1,13 +1,14 @@
 import type { Types } from 'mongoose';
 import { ArtistModel, LikeModel, TrackModel, FollowModel } from '../../models/index.js';
 import { publicUrl } from '../../services/storage.js';
+import { isSellable } from '../../services/aiPolicy.js';
 
 /** Filter for tracks listeners are allowed to see and play. */
 export const PLAYABLE = { status: 'published', 'processing.status': 'ready' } as const;
 
 /** Fields needed to render a track anywhere in the listener app. */
 export const TRACK_FIELDS =
-  'title slug artist artistName featuredArtists album albumTitle coverUrl durationSec explicit genres audio.streamKey audio.previewKey playCount likeCount publishedAt sale';
+  'title slug artist artistName featuredArtists album albumTitle coverUrl durationSec explicit genres audio.streamKey audio.previewKey playCount likeCount publishedAt sale aiStatus';
 
 type LeanTrack = {
   _id: Types.ObjectId;
@@ -27,6 +28,7 @@ type LeanTrack = {
   likeCount?: number;
   publishedAt?: Date;
   sale?: { enabled?: boolean };
+  aiStatus?: string;
 };
 
 export interface PublicTrack {
@@ -46,6 +48,8 @@ export interface PublicTrack {
   likeCount: number;
   publishedAt?: Date;
   forSale: boolean;
+  /** Shown to listeners as an "AI" label. */
+  aiGenerated: boolean;
   liked?: boolean;
 }
 
@@ -81,7 +85,8 @@ export async function toPublicTracks(tracks: LeanTrack[], userId?: string): Prom
     playCount: t.playCount ?? 0,
     likeCount: t.likeCount ?? 0,
     publishedAt: t.publishedAt,
-    forSale: !!t.sale?.enabled,
+    forSale: isSellable(t),
+    aiGenerated: t.aiStatus === 'ai',
     ...(userId ? { liked: liked.has(String(t._id)) } : {}),
   }));
 }

@@ -24,6 +24,11 @@ export interface StudioTrack {
   rejectionReason?: string;
   processing: { status: ProcessingStatus; error?: string };
   sale: { enabled: boolean; priceCents?: number; currency: string };
+  aiDeclaration?: 'human' | 'assisted' | 'ai';
+  aiStatus: 'cleared' | 'needs_review' | 'ai';
+  aiCheck: { status: 'pending' | 'done' | 'failed' | 'skipped' };
+  aiAppeal?: { requestedAt: string; message?: string };
+  sellable: boolean;
   playCount: number;
   likeCount: number;
   saleCount: number;
@@ -90,8 +95,10 @@ export function useStudioTrack(id: string) {
     queryKey: studioKeys.track(id),
     queryFn: async () => (await api.get<{ track: StudioTrack }>(`/studio/tracks/${id}`)).data.track,
     refetchInterval: (q) => {
-      const s = q.state.data?.processing.status;
-      return s === 'pending' || s === 'processing' ? 2000 : false;
+      const d = q.state.data;
+      const s = d?.processing.status;
+      if (s === 'pending' || s === 'processing') return 2000;
+      return s === 'ready' && d?.aiCheck.status === 'pending' ? 4000 : false; // waiting for the AI scan
     },
   });
 }

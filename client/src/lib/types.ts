@@ -36,6 +36,8 @@ export interface Track {
   likeCount: number;
   publishedAt?: string;
   forSale: boolean;
+  /** Identified as AI-generated: shown with an AI label, never sold. */
+  aiGenerated?: boolean;
   liked?: boolean;
   addedAt?: string;
   likedAt?: string;

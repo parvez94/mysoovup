@@ -48,6 +48,7 @@ export function AdminOverviewPage() {
   const todo = [
     { n: data.artists.pending ?? 0, text: 'artists waiting for approval', to: '/admin/artists?status=pending' },
     { n: data.tracks.pending_review ?? 0, text: 'tracks waiting in review', to: '/admin/tracks?status=pending_review' },
+    { n: data.aiReview, text: 'songs waiting for an AI check decision', to: '/admin/tracks?status=ai_review' },
   ].filter((t) => t.n > 0);
 
   const tiles = [
@@ -59,6 +60,12 @@ export function AdminOverviewPage() {
 
   return (
     <div className="space-y-8">
+      {!data.aiDetector && (
+        <p className="rounded-xl border border-smoke bg-velvet px-4 py-3 text-sm text-dusk">
+          The automatic AI-music scan isn't set up, so every new song waits for your decision in <strong className="text-mist">Tracks → AI review</strong>. Add your
+          Sightengine keys to <code className="text-mist">server/.env</code> to scan uploads automatically.
+        </p>
+      )}
       {todo.length > 0 && (
         <section aria-labelledby="todo" className="rounded-xl border border-gold/30 bg-gold/5 p-2">
           <h2 id="todo" className="sr-only">
