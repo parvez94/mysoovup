@@ -11,6 +11,8 @@ const EnvSchema = z.object({
   // Leave empty to use the ffmpeg bundled with the app (recommended).
   FFMPEG_PATH: z.string().optional(),
   FFPROBE_PATH: z.string().optional(),
+  // CPU threads per ffmpeg job. Keeps audio processing from slowing other apps on the same server.
+  FFMPEG_THREADS: z.coerce.number().int().min(1).max(32).default(2),
   MAX_AUDIO_MB: z.coerce.number().default(1024),
   // AI-generated music check (Sightengine). Without keys, every song waits for an admin review.
   SIGHTENGINE_API_USER: z.string().optional(),

@@ -6,7 +6,8 @@ import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { AppError } from '../../utils/AppError.js';
 import { slugify } from '../../utils/slug.js';
-import { publicUrl } from '../../services/storage.js';
+import { publicUrl, STORAGE_ROOT } from '../../services/storage.js';
+import { statfs } from 'node:fs/promises';
 import { clearHomeCache } from '../catalog/catalog.routes.js';
 import { toPlaylistCards, type LeanPlaylist } from '../catalog/playlists.service.js';
 import { setArtistStatus, setTrackStatus, setUserAccess } from './admin.service.js';
@@ -66,6 +67,9 @@ adminRouter.get('/stats', async (_req, res) => {
     playsByDay: playsByDay.map((d) => ({ date: d._id, plays: d.n })),
     aiReview,
     aiDetector: activeDetector()?.name ?? null,
+    disk: await statfs(STORAGE_ROOT)
+      .then((d) => ({ totalBytes: d.blocks * d.bsize, freeBytes: d.bavail * d.bsize }))
+      .catch(() => null),
   });
 });
 

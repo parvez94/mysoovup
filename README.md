@@ -159,6 +159,43 @@ A track is for sale only when `aiStatus` is `cleared` **and** the artist turned 
 
 Auth uses httpOnly cookies (15-minute access token, 30-day refresh token). Mobile apps can send `Authorization: Bearer <token>` instead.
 
+## Deploying to the VPS
+
+Everything for production is in `deploy/`. The server can already host other sites (e.g. mysoov.tv); mysoovup gets its own Nginx site file, its own PM2 process and its own port (4100), and nothing else is touched.
+
+**Production layout**
+
+| What | Where |
+| --- | --- |
+| Code | `/var/www/mysoovup` (git clone) |
+| Settings | `/var/www/mysoovup/server/.env` (`chmod 600`, never in git) |
+| Uploaded media | `/var/lib/mysoovup/storage` (outside the code folder) |
+| API | PM2 process `mysoovup-api` on `127.0.0.1:4100` |
+| Web app + media | Served by Nginx directly; `/api` is forwarded to Node |
+
+**First time**
+
+1. At your domain registrar, add two **A records** pointing to the VPS IP: `mysoovup.com` and `www.mysoovup.com`.
+2. On the VPS:
+   ```bash
+   sudo mkdir -p /var/www && sudo chown $USER: /var/www
+   git clone https://github.com/parvez94/mysoovup.git /var/www/mysoovup
+   cd /var/www/mysoovup
+   sudo bash deploy/setup.sh mysoovup.com you@example.com
+   ```
+   It asks for your MongoDB connection string once, creates `server/.env` with new secrets, installs anything missing, builds, starts the API, sets up Nginx and the SSL certificate. Safe to run again.
+3. In MongoDB Atlas → Network Access, add the server IP the script prints, then remove `0.0.0.0/0`.
+
+**Updates**
+
+```bash
+cd /var/www/mysoovup && bash deploy/update.sh
+```
+
+**Useful commands**: `pm2 logs mysoovup-api`, `pm2 status`, `pm2 restart mysoovup-api` (after editing `.env`), `sudo nginx -t && sudo systemctl reload nginx`.
+
+**Backups**: the database is backed up by Atlas. The uploaded music lives only on the VPS disk, so copy `/var/lib/mysoovup/storage/originals` and `images` to storage outside the VPS regularly.
+
 ## Roadmap
 
 1. ✅ Project setup, data models, auth
@@ -166,4 +203,4 @@ Auth uses httpOnly cookies (15-minute access token, 30-day refresh token). Mobil
 3. ✅ Listener app: home feed, search, artist/genre/playlist/song pages, full player and queue, likes, follows, library
 4. ✅ Admin panel: artist and track approvals, users and roles, home page rows (CMS), genres, curated playlists, stats
 5. Partner API: API keys, catalog, previews, sales and download links
-6. Deployment on the OVH VPS (Nginx, SSL, PM2)
+6. ✅ Deployment kit for the VPS (Nginx, SSL, PM2, setup and update scripts)

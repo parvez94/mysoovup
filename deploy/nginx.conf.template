@@ -1,0 +1,67 @@
+# mysoovup — Nginx site. Installed by deploy/setup.sh with the placeholders filled in.
+# Other sites on this server (e.g. mysoov.tv) have their own files and are not affected.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __DOMAIN__ www.__DOMAIN__;
+
+    root __APP_DIR__/client/dist;
+    index index.html;
+
+    # Artists upload master files up to 1 GB.
+    client_max_body_size 1100m;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Built JS/CSS have content hashes in their names, so browsers can keep them forever.
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # API (Node, managed by PM2)
+    location /api/ {
+        proxy_pass http://127.0.0.1:__PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Stream big uploads straight to Node instead of buffering them on disk first.
+        proxy_request_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # Public media served directly by Nginx (fast, supports seeking with range requests).
+    # File names are random and never reused, so they can be cached forever.
+    location /media/stream/ {
+        alias __STORAGE_DIR__/stream/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    location /media/previews/ {
+        alias __STORAGE_DIR__/previews/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    location /media/images/ {
+        alias __STORAGE_DIR__/images/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    # Original uploads and temp files are never public.
+    location /media/ {
+        return 404;
+    }
+
+    # The React app: every other path loads index.html and the app's router takes over.
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}

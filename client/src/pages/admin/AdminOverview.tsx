@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 import { useAdminStats } from '@/lib/admin';
-import { formatCount } from '@/lib/format';
+import { formatBytes, formatCount } from '@/lib/format';
 
 /** Plays per day for the last 30 days, as simple bars. */
 function PlaysChart({ days }: { days: Array<{ date: string; plays: number }> }) {
@@ -90,6 +90,34 @@ export function AdminOverviewPage() {
           </div>
         ))}
       </dl>
+
+      {data.disk && (
+        <section aria-labelledby="disk" className="rounded-xl border border-smoke bg-velvet p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 id="disk" className="font-sans text-base font-semibold">
+              Server disk
+            </h2>
+            <span className="text-sm text-dusk tabular-nums">
+              {formatBytes(data.disk.freeBytes)} free of {formatBytes(data.disk.totalBytes)}
+            </span>
+          </div>
+          {(() => {
+            const used = 1 - data.disk.freeBytes / data.disk.totalBytes;
+            return (
+              <>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-smoke" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used * 100)} aria-label="Disk used">
+                  <div className={`h-full rounded-full ${used > 0.9 ? 'bg-danger' : used > 0.75 ? 'bg-gold' : 'bg-sunset'}`} style={{ width: `${used * 100}%` }} />
+                </div>
+                {used > 0.75 && (
+                  <p className={`mt-2 text-sm ${used > 0.9 ? 'text-danger' : 'text-gold'}`}>
+                    The disk is {Math.round(used * 100)}% full. Uploads stop working when it's full, so plan more storage soon.
+                  </p>
+                )}
+              </>
+            );
+          })()}
+        </section>
+      )}
 
       <PlaysChart days={data.playsByDay} />
     </div>

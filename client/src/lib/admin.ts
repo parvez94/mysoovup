@@ -14,6 +14,7 @@ export interface AdminStats {
   playsByDay: Array<{ date: string; plays: number }>;
   aiReview: number;
   aiDetector: string | null;
+  disk: { totalBytes: number; freeBytes: number } | null;
 }
 
 export interface AdminArtist {

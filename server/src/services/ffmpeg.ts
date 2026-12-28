@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import os from 'node:os';
 import { createRequire } from 'node:module';
 import { accessSync, chmodSync, constants, existsSync } from 'node:fs';
 import { env } from '../config/env.js';
@@ -31,7 +32,16 @@ export const FFPROBE = env.FFPROBE_PATH || bundled(() => (require('@ffprobe-inst
 /** Runs a command and resolves with stdout (as a Buffer). Rejects with stderr on failure. */
 function run(cmd: string, args: string[], timeoutMs = 10 * 60_000): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    // ffmpeg gets thread-limited and low priority, so a busy upload queue never slows the website.
+    const finalArgs = cmd === FFMPEG && args[0] !== '-version' ? ['-threads', String(env.FFMPEG_THREADS), ...args] : args;
+    const child = spawn(cmd, finalArgs, { stdio: ['ignore', 'pipe', 'pipe'] });
+    if (child.pid) {
+      try {
+        os.setPriority(child.pid, 10);
+      } catch {
+        /* not permitted on this system; runs at normal priority */
+      }
+    }
     const out: Buffer[] = [];
     let err = '';
     const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
